@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model api_key {
+  id          Int     @id @default(autoincrement())
+  key         String? @unique @db.VarChar(100)
+  secret_hash String? @db.VarChar(255)
+  user_id     Int?    @unique
+  user        user?   @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model api_log {
+  id            Int     @id @default(autoincrement())
+  api_key_id    Int?
+  user_id       Int?
+  endpoint      String? @db.VarChar(255)
+  response_time Int?
+  status_code   Int?
+}
+
+model country {
+  id    Int     @id @default(autoincrement())
+  name  String? @db.VarChar(100)
+  code  String? @unique @db.VarChar(10)
+  state state[]
+}
+
+model district {
+  id           Int            @id @default(autoincrement())
+  name         String?        @db.VarChar(100)
+  code         String?        @unique @db.VarChar(20)
+  state_id     Int?
+  state        state?         @relation(fields: [state_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sub_district sub_district[]
+}
+
+model state {
+  id         Int        @id @default(autoincrement())
+  name       String?    @db.VarChar(100)
+  code       String?    @unique @db.VarChar(10)
+  country_id Int?
+  district   district[]
+  country    country?   @relation(fields: [country_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model sub_district {
+  id          Int       @id @default(autoincrement())
+  name        String?   @db.VarChar(100)
+  code        String?   @unique @db.VarChar(20)
+  district_id Int?
+  district    district? @relation(fields: [district_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  village     village[]
+}
+
+model user {
+  id        Int      @id @default(autoincrement())
+  email     String?  @unique @db.VarChar(255)
+  password  String?  @db.VarChar(255)
+  plan_type String?  @default("free") @db.VarChar(20)
+  api_key   api_key?
+}
+
+model village {
+  id              Int           @id @default(autoincrement())
+  name            String?       @db.VarChar(200)
+  code            String?       @unique @db.VarChar(20)
+  sub_district_id Int?
+  sub_district    sub_district? @relation(fields: [sub_district_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
